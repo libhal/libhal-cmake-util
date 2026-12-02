@@ -70,14 +70,16 @@ function(libhal_install_library TARGET_NAME)
         set(ARG_PACKAGE_NAME ${TARGET_NAME})
     endif()
 
-    # Install the library and its module files
+    # Install the library and its module files. Compiled module interfaces
+    # (BMIs) are left out: a consumer compiles its own from the installed
+    # module sources, with its own flags, and never reads installed BMIs. They
+    # were most of each package's size.
     install(
         TARGETS ${TARGET_NAME}
         EXPORT ${TARGET_NAME}_targets
         FILE_SET CXX_MODULES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
         LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
         ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-        CXX_MODULES_BMI DESTINATION "${CMAKE_INSTALL_LIBDIR}/bmi"
     )
 
     # Install the CMake config files
