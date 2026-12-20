@@ -106,9 +106,27 @@ function(libhal_unit_test)
   check_cxx_compiler_flag(-fsanitize=address ADDRESS_SANITIZER_SUPPORT)
   endblock()
 
+  # AddressSanitizer from LLVM/Clang 20 deadlocks on macOS 26 and newer. The
+  # program hangs before it reaches main().
+  set(ADDRESS_SANITIZER_HANGS FALSE)
+  if(APPLE AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND
+     CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "20" AND
+     CMAKE_CXX_COMPILER_VERSION VERSION_LESS "21")
+    execute_process(
+      COMMAND sw_vers -productVersion
+      OUTPUT_VARIABLE MACOS_VERSION
+      OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(MACOS_VERSION VERSION_GREATER_EQUAL "26")
+      set(ADDRESS_SANITIZER_HANGS TRUE)
+    endif()
+  endif()
+
   # Enable ASAN only on non-Windows platforms
   # (Windows ASAN requires runtime DLL setup)
-  if(ADDRESS_SANITIZER_SUPPORT AND NOT WIN32)
+  if(ADDRESS_SANITIZER_HANGS)
+    message(WARNING
+    "${LIBHAL_TITLE} Address Sanitizer disabled for tests: programs built with it by Clang ${CMAKE_CXX_COMPILER_VERSION} hang on macOS ${MACOS_VERSION}.")
+  elseif(ADDRESS_SANITIZER_SUPPORT AND NOT WIN32)
     message(STATUS
     "${LIBHAL_TITLE} Address Sanitizer available! Using it for tests! WIN32 '${WIN32}'")
     target_compile_options(unit_test PRIVATE -fsanitize=address)
