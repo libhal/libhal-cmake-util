@@ -183,7 +183,8 @@ with the libhal standards. This function does the following:
 1. Creates an target/executable named "unit_test"
 2. Accepts SOURCES and INCLUDE directories and provides them to the target
 3. Enables Address Sanitizer if the compiler supports it and issues warning if
-   it does not.
+   it does not. It stays off with LLVM/Clang 20 on macOS 26 and newer, where
+   programs built with it hang.
 4. Applies clang-tidy checks to all files if the clang-tidy program is
    available on the system (issues warning if it does not)
 5. Add flags to enable code coverage for the unit test executable
